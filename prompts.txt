@@ -1,0 +1,19 @@
+1. Check the current draft. Reuse this prompt after every change.
+
+@check-revenue-note Check the exact text in RevenueDraft against the current named cells and every row of tblRevenue. Run the saved Python script. Show each claim, the value you read and the value you expected. Leave the workbook and the draft unchanged. If you can't run the script, stop and say so.
+
+2. Ask for a new draft separately, then paste just the two sentences into Review!B13 and repeat prompt 1.
+
+Using the current TotalRevenue, RevenueBudget and tblRevenue, draft a two-sentence revenue update in chat. Use this wording and fill in the brackets with whole US dollars and the correct direction. "Revenue was [total], or [difference] [above or below] budget. Delivery brought in [amount] and Events brought in [amount]." Give me just the two sentences.
+
+If you need a known comparison sentence for the original data, use this in B13.
+
+Revenue was $125,000, or $5,000 above budget. Delivery brought in $40,000 and Events brought in $20,000.
+
+3. After splitting $3,000 out of Counter into a new Catering row in tblRevenue, append this sentence to the corrected draft and repeat prompt 1.
+
+Catering brought in $3,000.
+
+4. To test a claim with no source, append this sentence and repeat prompt 1.
+
+Gross margin was 42%.
