@@ -21,11 +21,32 @@ A skill is a set of instructions you can use again each month. This one includes
 
 > How did we finish ahead when Delivery fell $8,000 short of budget?
 
-<img src="images/copilot-events-answer.png" width="398" alt="The question and the start of Copilot’s answer in Excel">
+<img src="images/Excel-Copilot-Used-Explain-Revenue.png" width="460" alt="Expanding Completed in 1 step shows Used Explain Revenue above the answer about June sales">
 
 Your wording may vary. In June, events earned $13,000 more than expected. That covered the $8,000 missing from delivery sales. Together, the other six categories brought in $0.37 more than planned. Add those differences and you get the $5,000.37 shown in G11.
 
+In another run, Copilot also showed where the amounts came from.
+
 ![Copilot lists the cell addresses and differences for Events, Delivery and the June total](images/Copilot-June-source-cells.png)
+
+## Did Copilot run the Python file?
+
+In my Excel chat, expanding **Completed in 1 step** showed **Used Explain Revenue**. That told me which skill Copilot used. I still wanted to know whether it could run the Python file inside the skill.
+
+I asked a follow-up question, then compared two long strings of letters and numbers. Each is a **fingerprint**. One represents the contents of the Python file. The other represents the calculations for every category and the totals, combined with a one-time piece of text I supplied. I kept the expected answers out of the prompt.
+
+<img src="images/Excel-Copilot-Python-test.png" width="460" alt="Copilot reports a $13,000 Events variance, followed by a fingerprint of the calculations and one of variance.py">
+
+Both matched the values I calculated separately from the saved workbook and the script. Copilot said it copied the cell values into the Python call. Reading the saved file separately let me check that step, too.
+
+That gives me good evidence for the calculation in the **follow-up**. The fingerprints can’t tell us which steps Copilot took for the first answer or whether it used the script to put the amounts into that paragraph.
+
+### Repeat the test if you use Python
+
+1. Open the downloaded workbook in Excel and ask the first question above using the skill. If you make changes, recalculate and save before testing.
+2. In a terminal in the extracted folder, run `python -m pip install openpyxl`, then `python check_run.py`. The [small test program](check_run.py) reads the saved workbook and prints two fingerprints followed by a prompt.
+3. Paste only the prompt into the same Copilot chat. Compare both full strings. The program generates a new piece of text each time, so expect a different result from the screenshot.
+4. If the results differ, first check that the workbook is saved and the skill folder is up to date. Even a change in a file’s line endings affects its fingerprint. If Copilot can’t run the file, you can still check the amounts against the worksheet.
 
 ## Where does the $13,000 come from?
 
