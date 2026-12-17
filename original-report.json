@@ -1,0 +1,25 @@
+{
+  "budget_cents": 20000000,
+  "actual_cents": 20500037,
+  "variance_cents": 500037,
+  "direction": "above",
+  "drivers": [
+    {
+      "category": "Counter",
+      "variance_cents": 500000,
+      "source": "Review!D9 - Review!C9"
+    },
+    {
+      "category": "Delivery",
+      "variance_cents": 400000,
+      "source": "Review!D10 - Review!C10"
+    },
+    {
+      "category": "Events",
+      "variance_cents": -400000,
+      "source": "Review!D11 - Review!C11"
+    }
+  ],
+  "other_cents": 37,
+  "summary": "Counter contributed $5,000.00 of June’s $5,000.37 gain over budget. Delivery’s $4,000.00 surplus exactly offset the $4,000.00 shortfall in Events."
+}

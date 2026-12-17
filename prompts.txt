@@ -1,27 +1,17 @@
-1. Write a fresh note. Use this same prompt after changing the actuals.
+Use Excel's Copilot pane. Type @ and choose explain-revenue, or select Try it in Custom skills. Add the question after the selected skill. No question goes in the workbook.
 
-@check-revenue-note Write a short variance commentary for the restaurant owner. What would I miss if I looked only at total revenue? Pick the comparisons that matter this month. Run the saved Python script, show the figures behind the note and give me its exact final wording. Leave the worksheet alone.
+1. With the original table, ask in chat
 
-2. Cross-check an existing paragraph instead.
+@explain-revenue What drove June’s variance? Write a short update for the owner and show the numbers.
 
-@check-revenue-note Check the existing note in B6 exactly as written against the current workbook. Show the original, what you understood each figure to mean and the Python results. Do not rewrite it or change the worksheet.
+2. In the original row order, change only Actual in D9:D11 to 60000, 28000 and 37000. Repeat the first question. Then ask
 
-Try the same total with a different sales mix
+@explain-revenue How did we finish ahead when Delivery fell $8,000 short of budget?
 
-On a working copy, start with the original rows in their original order. Run prompt 1. Paste just the commentary into B6 using the formula bar, then run prompt 2. Change D9, D10 and D11 to 60000, 28000 and 37000. Run prompt 2 on the old note before using prompt 1 again. The overall result stays $5,000 above plan. Look for the switch from Counter to Events.
+3. For a structured response, follow up in the same conversation
 
-Optional checks with fixed test data
+Run the explain-revenue Python script for this question and return only its seven-field JSON report. If Python cannot run, say so.
 
-Restore D9, D10 and D11 to 65000, 40000 and 20000. Paste this deliberately incorrect paragraph into B6 and run prompt 2.
+4. Test the premise. Starting from step 2, set C9 to 80000 and D10 to 40000. Ask the question in step 2 again. June is now $2,999.63 below budget and Delivery is $4,000.00 above. The answer should correct both assumptions.
 
-Revenue was $125,000, or $5,000 above budget. Delivery brought in $36,000 and Events brought in $24,000.
-
-The last two amounts should fail. Use this corrected test paragraph in B6.
-
-Revenue was $125,000, or $5,000 above budget. Delivery brought in $40,000 and Events brought in $20,000.
-
-Change C10 to 37000. Only the overall variance should fail. Restore C10 to 36000. Now move a $2,500 order by setting D10 to 37500 and D11 to 22500. Check B6 before editing it. Only the category sales should fail. For a final check use this version.
-
-Revenue was $125,000, or $5,000 above budget. Delivery brought in $37,500 and Events brought in $22,500.
-
-Reopen a fresh copy to reset everything.
+To restore the original data, set C9 to 60000 and D9:D11 to 65000, 40000 and 20000.

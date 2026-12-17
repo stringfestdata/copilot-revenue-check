@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Revenue variance report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "budget_cents",
+    "actual_cents",
+    "variance_cents",
+    "direction",
+    "drivers",
+    "other_cents",
+    "summary"
+  ],
+  "properties": {
+    "budget_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "actual_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "variance_cents": {
+      "type": "integer"
+    },
+    "direction": {
+      "enum": [
+        "above",
+        "below",
+        "on"
+      ]
+    },
+    "drivers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "variance_cents",
+          "source"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variance_cents": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^Review!D[1-9][0-9]* - Review!C[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "other_cents": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,53 +1,76 @@
-"""Run python try_it.py in the extracted folder. No Excel connection needed."""
+"""Run python try_it.py with Python 3. No external packages are required."""
 
 from pathlib import Path
+import json
 import sys
 
-sys.path.insert(0, str(Path(__file__).parent / "check-revenue-note" / "scripts"))
-from check_note import check
+sys.path.insert(0, str(Path(__file__).parent / "explain-revenue" / "scripts"))
+from variance import report
 
-# Two snapshots of ONE table. Both give the same budget, sales and gap.
-june = [
-    ["Counter", 60000, 65000],
-    ["Delivery", 36000, 40000],
-    ["Events", 24000, 20000],
+# These are snapshots for a repeatable walkthrough. In Excel, Copilot
+# reads the current rows and writes a new draft for the current question.
+# Dollar strings preserve the two decimal places for the reader.
+original = [
+    ["Counter", "60000.00", "65000.00"],
+    ["Delivery", "36000.00", "40000.00"],
+    ["Events", "24000.00", "20000.00"],
+    ["Catering", "28000.00", "28782.65"],
+    ["Bar", "18000.00", "17517.70"],
+    ["Online pickup", "17000.00", "16185.44"],
+    ["Food truck", "12000.00", "12547.18"],
+    ["Retail", "5000.00", "4967.40"],
 ]
-other_mix = [
-    ["Counter", 60000, 60000],
-    ["Delivery", 36000, 28000],
-    ["Events", 24000, 37000],
+alternate = [
+    ["Counter", "60000.00", "60000.00"],
+    ["Delivery", "36000.00", "28000.00"],
+    ["Events", "24000.00", "37000.00"],
+    *original[3:],
 ]
-totals = [120000, 125000, 5000]  # G9, G10, G11
+behind = [
+    ["Counter", "80000.00", "60000.00"],
+    original[1],
+    alternate[2],
+    *original[3:],
+]
+totals = ["200000.00", "205000.37", "5000.37"]
+behind_totals = ["220000.00", "217000.37", "-2999.63"]
 
-# Two examples of the editorial choices Copilot could make. These are
-# hand-written to make the arithmetic reproducible without a live model.
-first = (
-    "Counter accounted for the entire {Counter:above} gain over budget. "
-    "Delivery beat plan by {Delivery:above}, exactly offsetting the "
-    "{Events:below} shortfall in Events."
-)
-second = (
-    "How did we finish ahead when Delivery fell {Delivery:below} short "
-    "of budget? Events beat plan by {Events:above}."
-)
-
-# For an existing note, supply the original as well. Preserve every word
-# and replace only the dollar figures with their intended references.
-original = (
-    "Revenue was $125,000, or $5,000 above budget. "
-    "Delivery brought in $36,000 and Events brought in $24,000."
-)
-labeled = (
-    "Revenue was {*:actual}, or {*:above} above budget. "
-    "Delivery brought in {Delivery:actual} and Events brought in {Events:actual}."
-)
+# Only two fields come from the writer. There is no required sentence.
+drafts = [
+    {
+        "drivers": [
+            "Counter",
+            "Delivery",
+            "Events"
+        ],
+        "summary": "Counter contributed {Counter:above} of June’s {Total:above} gain over budget. Delivery’s {Delivery:above} surplus exactly offset the {Events:below} shortfall in Events."
+    },
+    {
+        "drivers": [
+            "Events",
+            "Delivery"
+        ],
+        "summary": "Events beat plan by {Events:above}, more than covering the {Delivery:below} shortfall in Delivery. June closed {Total:above} ahead of budget."
+    },
+    {
+        "drivers": [
+            "Counter",
+            "Events",
+            "Delivery"
+        ],
+        "summary": "June finished {Total:below} below budget. Events beat plan by {Events:above} and Delivery by {Delivery:above}, but together they couldn’t cover Counter’s {Counter:below} shortfall."
+    }
+]
 
 if __name__ == "__main__":
-    print("June")
-    check(june, totals, first)
-    print("\nSame total, different sales mix")
-    check(other_mix, totals, second)
-    print("\nTry to reuse the June explanation on the second mix")
-    check(other_mix, totals, first)
-    print("\nReview the existing note in B6")
-    check(june, totals, labeled, original)
+    for rows, cells, draft in zip([original, alternate, behind],
+                                  [totals, totals, behind_totals], drafts):
+        print(json.dumps(report(rows, cells, draft), indent=2, ensure_ascii=False))
+
+    # Change only the supplied G11 by one cent. The script should stop.
+    try:
+        report(alternate, [*totals[:2], "5000.36"], drafts[1])
+    except ValueError as error:
+        print("Expected rejection:", error)
+    else:
+        raise AssertionError("A one-cent mismatch escaped the check.")

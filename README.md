@@ -1,69 +1,56 @@
-# Write and check monthly variance commentary in Excel
+# What drove June’s revenue variance?
 
-A restaurant budgeted $120,000 and sold $125,000. What would you tell the owner? Try the same request twice. You can change the story without moving either total.
+Ask Excel Copilot a question in the pane. The skill picks the drivers, writes a short explanation and shows the source calculations. Ask for JSON when you need a consistent record. A separate check can compare that record with your saved workbook down to the penny.
 
-[Download the exercise](https://github.com/stringfestdata/copilot-revenue-check/archive/refs/heads/main.zip) · [Prompts](prompts.txt) · [Skill](check-revenue-note/SKILL.md) · [Commented Python](check-revenue-note/scripts/check_note.py)
+## Try it in Excel
 
-## One prompt for the owner’s note
+1. [Download and extract the ZIP](https://github.com/stringfestdata/copilot-revenue-check/archive/refs/heads/main.zip). Open a working copy of [revenue-review.xlsx](revenue-review.xlsx) in Excel for Microsoft 365. Use the **Review** sheet. The example uses fictional restaurant sales in US dollars.
+2. In Excel’s Copilot pane, open **Settings → Manage plugins → Custom skills**. Create the OneDrive folder if needed. Select **Open skills folder** and copy just the entire [explain-revenue](explain-revenue) folder there, including [SKILL.md](explain-revenue/SKILL.md) and [scripts/variance.py](explain-revenue/scripts/variance.py). See [Microsoft’s setup guide](https://support.microsoft.com/en-us/excel/copilot/copilot-in-excel-skills).
+3. Refresh and enable **explain-revenue**. If you used the earlier **check-revenue-note** exercise, turn that skill off. Start a fresh conversation. Type `@` and select **explain-revenue** or select **Try it** beside the skill. Type the rest of the question after the skill name.
 
-Extract the ZIP and open a working copy of **revenue-review.xlsx** in OneDrive. On **Review**, **tblRevenue** is the only source table. G9 sums Budget, G10 sums Actual and G11 subtracts G9 from G10. B6 contains an intentionally flawed note for a separate review exercise. A new draft ignores it.
+> @explain-revenue What drove June’s variance? Write a short update for the owner and show the numbers.
 
-![Editing G10 in Excel outlines the Actual column.](images/excel-sum-revenue-actual.png)
+![Original Excel sales table showing G11 and its formula](images/excel-june-revenue.png)
 
-For an Excel Copilot session with Custom skills and Python execution, open **Settings (…) → Manage plugins → Custom skills**. Create the OneDrive folder if prompted. Open the skills folder and copy in the complete **check-revenue-note** folder. If you installed the earlier version, update both SKILL.md and scripts/check_note.py together. Refresh and enable the skill. See [Microsoft’s setup guide](https://support.microsoft.com/en-us/excel/copilot/copilot-in-excel-skills).
+June closed $5,000.37 ahead. Counter contributed $5,000.00. Delivery and Events offset each other.
 
-Type @, select the skill and add the rest of this request.
+### Same total, different story
 
-> @check-revenue-note Write a short variance commentary for the restaurant owner. What would I miss if I looked only at total revenue? Pick the comparisons that matter this month. Run the saved Python script, show the figures behind the note and give me its exact final wording. Leave the worksheet alone.
+In the original category order, change only D9:D11 to 60000, 28000 and 37000. Ask the same question again, then try this follow-up.
 
-Copilot chooses what deserves attention. Python checks the rows against G9:G11, looks up each requested figure and stops if a claimed gain is a loss. Read the printed evidence against the sheet. If Python didn't run, treat the note as unchecked.
+> @explain-revenue How did we finish ahead when Delivery fell $8,000 short of budget?
 
-## Try two sales mixes
+Events beat plan by $13,000.00. Delivery missed by $8,000.00. The six remaining rows contributed $0.37 combined. The three amounts sum to G11.
 
-Use the original row order. After the first run, paste just the commentary into B6 using the formula bar. Change the three Actual cells to the last column below. Rerun the same writing prompt. This is a what-if for June, with no historical comparison.
+![The same total after the mix changes, with C11 and D11 selected](images/excel-events-variance.png)
 
-| Category | Budget | Original actual | What-if actual |
-| --- | ---: | ---: | ---: |
-| Counter (D9) | $60,000 | $65,000 | $60,000 |
-| Delivery (D10) | $36,000 | $40,000 | $28,000 |
-| Events (D11) | $24,000 | $20,000 | $37,000 |
-| **Total** | **$120,000** | **$125,000** | **$125,000** |
+### Request the structured output
 
-These illustrations use two example drafts supplied to the Python script. A live model can choose different words and comparisons.
+> Run the explain-revenue Python script for this question and return only its seven-field JSON report. If Python cannot run, say so.
 
-**Original figures.** Counter accounts for the whole net gain. Delivery and Events offset each other.
+Here are excerpts from the two Excel responses. The wording may vary.
 
-![The note highlights Counter and the offsetting $4,000 differences.](images/june-variance-commentary.png)
+<img src="images/copilot-events-answer.png" width="355" alt="Question and opening of the answer in the Copilot pane"> <img src="images/copilot-json-report.png" width="355" alt="Excel chat showing the JSON reply with the source cells">
 
-**Different mix.** Events beats budget by $13,000 and covers an $8,000 shortfall in Delivery. Counter is on plan.
+The [schema](report.schema.json) specifies seven fields. All money fields use **integer cents**. The prose uses dollars. A driver’s signed variance is Actual minus Budget. The sum of `drivers[].variance_cents` plus `other_cents` must equal `variance_cents`. Source addresses reflect the current worksheet order.
 
-![The same $125,000 revenue now calls for an explanation about Events and Delivery.](images/alternate-variance-commentary.png)
+- [original-report.json](original-report.json) matches the downloaded workbook. [events-report.json](events-report.json) transcribes the JSON shown in the second screenshot, with indentation added. It matches the workbook **after** the three edits.
+- [prompts.txt](prompts.txt) includes a third test. The question assumes two things that the numbers contradict. June actually finishes $2,999.63 below budget, and Delivery beats plan by $4,000.00.
+- The skill asks Copilot to run the bundled Python. A skill badge or valid JSON alone cannot establish that it did. If Python is unavailable, use the worksheet comparison. G9 is budget, G10 is sales and G11 is the difference. Match each claim to columns C and D in the named row.
 
-## Check yesterday’s draft
+## Reproduce the arithmetic locally
 
-Use the second prompt in [prompts.txt](prompts.txt) to review the old words in B6 before you replace them.
+With Python 3, run `python try_it.py` from this folder. No extra packages are needed. It uses fixed snapshots and example wording to demonstrate three reports and a deliberate one-cent failure. In Excel, Copilot chooses the words and drivers for each question.
 
-> @check-revenue-note Check the existing note in B6 exactly as written against the current workbook. Show the original, what you understood each figure to mean and the Python results. Do not rewrite it or change the worksheet.
+For an independent comparison with a saved workbook, install openpyxl and run the following commands in this folder. The first check uses the unchanged download.
 
-Reopen a fresh copy to try the planted mistake. The note quotes $36,000 and $24,000 as sales, even though they came from Budget.
+```sh
+python -m pip install openpyxl
+python verify.py revenue-review.xlsx original-report.json
+```
 
-![The two wrong amounts add to the same $60,000 as the actual sales.](images/june-revenue-budget-actual.png)
+Save a copy in Excel after changing D9:D11 as above. If you named it `changed.xlsx`, run `python verify.py changed.xlsx events-report.json`. To check your own run, save only the JSON object as UTF-8 text in `reply.json` and substitute that file. Remove any Markdown fences. Recalculate and save in Excel before checking. Keep the same sort order.
 
-| Reference | Note | Excel | Result |
-| --- | ---: | ---: | --- |
-| Overall actual | $125,000 | $125,000 | PASS |
-| Overall above | $5,000 | $5,000 | PASS |
-| Delivery actual | $36,000 | $40,000 | FAIL |
-| Events actual | $24,000 | $20,000 | FAIL |
+[verify.py](verify.py) reads the saved rows and cached totals. It checks the seven fields, signed differences, cell addresses and the set of dollar amounts in the summary. It exits with an error on a mismatch. Try changing `other_cents` from 37 to 36. The value still fits the schema, but the workbook comparison fails.
 
-Optional test cases in prompts.txt use a [corrected note](images/corrected-revenue-draft.png), a [budget change](images/delivery-budget-variance.png) and a [reclassified order](images/reclassified-delivery-order.png).
-
-## What Python checks
-
-Copilot puts a reference where each amount belongs in its working copy. For example, `{Events:above}` requests Actual minus Budget for Events. The script checks the direction and supplies the dollars. For an existing paragraph it requires the words outside the amounts to stay identical, then compares each original figure with the requested value. A PASS is only as good as the category and measure selected. Check the references against the wording, particularly when two amounts are equal.
-
-This example uses whole-dollar sales, budgets and variances. Extra digits, percentages or unfamiliar references require review. With a zero difference, the writer can say “on budget” after checking equality. The code does not validate that unnumbered statement, the cause of a variance, the importance of a category or the underlying sales records.
-
-## Try it locally
-
-From the extracted folder, run `python try_it.py` with Python 3.9 or newer. It uses only the standard library, two snapshots and sample prose. It does not open Excel or call Copilot. The examples generate two notes, withhold a stale draft and catch both incorrect category figures in the original B6.
+**Read the sentences too.** The check cannot determine whether a writer swapped two subjects or invented a reason for weak sales. Matching the workbook also cannot establish whether the sales entered in it are correct.

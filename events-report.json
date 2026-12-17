@@ -1,0 +1,20 @@
+{
+  "budget_cents": 20000000,
+  "actual_cents": 20500037,
+  "variance_cents": 500037,
+  "direction": "above",
+  "drivers": [
+    {
+      "category": "Events",
+      "variance_cents": 1300000,
+      "source": "Review!D11 - Review!C11"
+    },
+    {
+      "category": "Delivery",
+      "variance_cents": -800000,
+      "source": "Review!D10 - Review!C10"
+    }
+  ],
+  "other_cents": 37,
+  "summary": "We finished $5,000.37 ahead of budget because Events beat its budget by $13,000.00, which more than offset Delivery's $8,000.00 shortfall."
+}
