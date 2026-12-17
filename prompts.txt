@@ -1,23 +1,27 @@
-1. Check the paragraph in B6. Repeat after each change.
+1. Write a fresh note. Use this same prompt after changing the actuals.
 
-@check-revenue-note Run the saved Python script on the current workbook. Show the draft exactly as written, the inputs and each comparison. Leave the worksheet alone. If you can't run the script, say so.
+@check-revenue-note Write a short variance commentary for the restaurant owner. What would I miss if I looked only at total revenue? Pick the comparisons that matter this month. Run the saved Python script, show the figures behind the note and give me its exact final wording. Leave the worksheet alone.
 
-2. Ask for a replacement in chat. Copy just the two sentences into the formula bar for B6 and run prompt 1 again.
+2. Cross-check an existing paragraph instead.
 
-Use the June totals in G9:G11 and the Actual column of tblRevenue. Fill in the brackets below. Use whole dollars with dollar signs and commas. Choose above or below based on G11. If the difference is zero, use "Revenue was [total], right on budget." Return just the two sentences in chat and leave the worksheet unchanged.
+@check-revenue-note Check the existing note in B6 exactly as written against the current workbook. Show the original, what you understood each figure to mean and the Python results. Do not rewrite it or change the worksheet.
 
-Revenue was [total], or [absolute difference] [above/below] budget. Delivery brought in [amount] and Events brought in [amount].
+Try the same total with a different sales mix
 
-Corrected paragraph for the original numbers
+On a working copy, start with the original rows in their original order. Run prompt 1. Paste just the commentary into B6 using the formula bar, then run prompt 2. Change D9, D10 and D11 to 60000, 28000 and 37000. Run prompt 2 on the old note before using prompt 1 again. The overall result stays $5,000 above plan. Look for the switch from Counter to Events.
+
+Optional checks with fixed test data
+
+Restore D9, D10 and D11 to 65000, 40000 and 20000. Paste this deliberately incorrect paragraph into B6 and run prompt 2.
+
+Revenue was $125,000, or $5,000 above budget. Delivery brought in $36,000 and Events brought in $24,000.
+
+The last two amounts should fail. Use this corrected test paragraph in B6.
 
 Revenue was $125,000, or $5,000 above budget. Delivery brought in $40,000 and Events brought in $20,000.
 
-Practice with the original row order on Review
+Change C10 to 37000. Only the overall variance should fail. Restore C10 to 36000. Now move a $2,500 order by setting D10 to 37500 and D11 to 22500. Check B6 before editing it. Only the category sales should fail. For a final check use this version.
 
-Start with the corrected paragraph. Change the Delivery budget in C10 from 36000 to 37000. Check the paragraph again. Only Variance should fail. Restore C10 to 36000.
+Revenue was $125,000, or $5,000 above budget. Delivery brought in $37,500 and Events brought in $22,500.
 
-Now move a $2,500 order from Delivery to Events. Set D10 to 37500 and D11 to 22500. Run prompt 1 before changing the draft. Only Delivery and Events should fail. Run prompt 2, paste the new paragraph in B6 and run prompt 1 again.
-
-To reset the exercise, restore C10 to 36000, D10 to 40000 and D11 to 20000. Paste the original draft below into B6.
-
-Revenue was $125,000, or $5,000 above budget. Delivery brought in $36,000 and Events brought in $24,000.
+Reopen a fresh copy to reset everything.
