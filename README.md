@@ -76,6 +76,14 @@ The program uses whole cents, so 1,300,000 cents means $13,000.00. The source te
 
 [Copilot’s available tools determine whether it can run Python](https://support.microsoft.com/en-us/excel/copilot/frequently-asked-questions-about-copilot-in-excel). The skill name in the chat alone doesn’t prove the script ran. If Python isn’t available, the skill asks Copilot to say so. Use the worksheet to check the amounts yourself.
 
+## What happens if a row goes missing?
+
+I deliberately left Delivery out of the rows I gave Python. The Excel formulas still counted all eight rows. Without the $8,000 shortfall, the seven rows made June look $13,000.37 ahead. The script stopped when it compared those figures with the totals in G9:G11. Putting Delivery back brought the difference down to $5,000.37, exactly what Excel showed.
+
+![Sales above budget with seven rows and with all eight rows](images/June-sales-check.png)
+
+You can repeat this test with the first example in `try_it.py` below.
+
 ## Optional Python checks
 
 If you have Python 3 installed, open a terminal in the extracted folder. Use `python try_it.py` for examples that work without installing any extra packages. The program uses saved rows and draft sentences to show how it fills in the amounts. It doesn’t contact Copilot.
