@@ -1,19 +1,23 @@
-1. Check B13 in Excel. Repeat after each change.
+1. Check the paragraph in B6. Repeat after each change.
 
-@check-revenue-note Run the saved Python script on the current workbook. Show the exact draft and each comparison. Leave the worksheet alone. If you can't run the script, say so.
+@check-revenue-note Run the saved Python script on the current workbook. Show the draft exactly as written, the inputs and each comparison. Leave the worksheet alone. If you can't run the script, say so.
 
-2. Draft a replacement in chat. Paste the result into the formula bar for B13 and run prompt 1 again.
+2. Ask for a replacement in chat. Copy just the two sentences into the formula bar for B6 and run prompt 1 again.
 
-Using TotalRevenue, RevenueBudget and tblRevenue, fill in the brackets in this update. Use whole dollars with commas. Return only the two sentences in chat.
+Use the June totals in G9:G11 and the Actual column of tblRevenue. Fill in the brackets below. Use whole dollars with dollar signs and commas. Choose above or below based on G11. If the difference is zero, use "Revenue was [total], right on budget." Return just the two sentences in chat and leave the worksheet unchanged.
 
-Revenue was [total], or [difference] above budget. Delivery brought in [amount] and Events brought in [amount].
+Revenue was [total], or [absolute difference] [above/below] budget. Delivery brought in [amount] and Events brought in [amount].
 
-Practice with a corrected restaurant report
-
-Use the original $120,000 budget in C7 and start with this text in B13.
+Corrected paragraph for the original numbers
 
 Revenue was $125,000, or $5,000 above budget. Delivery brought in $40,000 and Events brought in $20,000.
 
-The restaurant moves a $2,500 order from Delivery to Events. Change C18 to 37500 and C19 to 22500. Leave B13 alone. Run prompt 1 and see which figures still agree. Then run prompt 2, paste the two sentences into B13 and run prompt 1 again.
+Practice with the original row order on Review
 
-To reset, set C18 to 40000 and C19 to 20000, then restore the paragraph above.
+Start with the corrected paragraph. Change the Delivery budget in C10 from 36000 to 37000. Check the paragraph again. Only Variance should fail. Restore C10 to 36000.
+
+Now move a $2,500 order from Delivery to Events. Set D10 to 37500 and D11 to 22500. Run prompt 1 before changing the draft. Only Delivery and Events should fail. Run prompt 2, paste the new paragraph in B6 and run prompt 1 again.
+
+To reset the exercise, restore C10 to 36000, D10 to 40000 and D11 to 20000. Paste the original draft below into B6.
+
+Revenue was $125,000, or $5,000 above budget. Delivery brought in $36,000 and Events brought in $24,000.
