@@ -63,8 +63,33 @@ drafts = [
 ]
 
 if __name__ == "__main__":
-    for rows, cells, draft in zip([original, alternate, behind],
-                                  [totals, totals, behind_totals], drafts):
+    # The download opens to the Events example (called alternate below).
+    # Pretend the handoff from Excel omitted Delivery. Leave the three
+    # control totals alone, as they came from separate cells on the sheet.
+    seven_rows = [row for row in alternate if row[0] != "Delivery"]
+    try:
+        report(seven_rows, totals, drafts[1])
+    except ValueError as error:
+        print("Missing Delivery row caught:", error)
+    else:
+        raise AssertionError("The incomplete table passed the totals check.")
+
+    # A draft must ask for a calculated amount. Even a number that appears
+    # in the workbook, such as gross event sales, could be the wrong one.
+    incorrect = dict(drafts[1])
+    incorrect["summary"] = incorrect["summary"].replace("{Events:above}", "$37,000.00")
+    try:
+        report(alternate, totals, incorrect)
+    except ValueError as error:
+        print("Literal amount caught:", error)
+    else:
+        raise AssertionError("The draft supplied an unchecked dollar amount.")
+
+    # Run the downloaded scenario first, then two other examples.
+
+    for rows, cells, draft in zip([alternate, original, behind],
+                                  [totals, totals, behind_totals],
+                                  [drafts[1], drafts[0], drafts[2]]):
         print(json.dumps(report(rows, cells, draft), indent=2, ensure_ascii=False))
 
     # Change only the supplied G11 by one cent. The script should stop.

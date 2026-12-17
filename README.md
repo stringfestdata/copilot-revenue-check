@@ -1,56 +1,80 @@
-# What drove June’s revenue variance?
+# How to check the numbers in an Excel Copilot report
 
-Ask Excel Copilot a question in the pane. The skill picks the drivers, writes a short explanation and shows the source calculations. Ask for JSON when you need a consistent record. A separate check can compare that record with your saved workbook down to the penny.
+A restaurant expected to bring in $24,000 from events in June. It actually brought in $37,000. If you ask Copilot how much better events did than expected, the answer should be **$13,000**. This exercise shows how to supply that number from Excel while giving Copilot room to write the explanation.
 
-## Try it in Excel
+## Open the spreadsheet
 
-1. [Download and extract the ZIP](https://github.com/stringfestdata/copilot-revenue-check/archive/refs/heads/main.zip). Open a working copy of [revenue-review.xlsx](revenue-review.xlsx) in Excel for Microsoft 365. Use the **Review** sheet. The example uses fictional restaurant sales in US dollars.
-2. In Excel’s Copilot pane, open **Settings → Manage plugins → Custom skills**. Create the OneDrive folder if needed. Select **Open skills folder** and copy just the entire [explain-revenue](explain-revenue) folder there, including [SKILL.md](explain-revenue/SKILL.md) and [scripts/variance.py](explain-revenue/scripts/variance.py). See [Microsoft’s setup guide](https://support.microsoft.com/en-us/excel/copilot/copilot-in-excel-skills).
-3. Refresh and enable **explain-revenue**. If you used the earlier **check-revenue-note** exercise, turn that skill off. Start a fresh conversation. Type `@` and select **explain-revenue** or select **Try it** beside the skill. Type the rest of the question after the skill name.
+1. [Download the ZIP](https://github.com/stringfestdata/copilot-revenue-check/archive/refs/heads/main.zip) and extract it. Open **revenue-review.xlsx** in Excel. You only need this one workbook.
+2. On the sheet called **Review**, find **Events** in row 11. Column C shows the budget, or expected sales. Column D shows actual sales. Subtract $24,000 from $37,000 to get $13,000.
+3. Look one row up at **Delivery**. Actual sales were $28,000 against a budget of $36,000. That’s $8,000 less than expected. The totals on the right show that the restaurant still brought in $5,000.37 more than planned for the month.
 
-> @explain-revenue What drove June’s variance? Write a short update for the owner and show the numbers.
+![The June worksheet with the two Events amounts selected](images/excel-events-variance.png)
 
-![Original Excel sales table showing G11 and its formula](images/excel-june-revenue.png)
+## Add the skill to Copilot in Excel
 
-June closed $5,000.37 ahead. Counter contributed $5,000.00. Delivery and Events offset each other.
+A skill is a set of instructions you can use again each month. This one includes a small program that calculates the amounts. You can follow the example without writing code.
 
-### Same total, different story
+1. In Excel for Microsoft 365, open the Copilot pane. Open **Settings** (the three dots), then **Manage plugins**, then **Custom skills**. If you don’t see these options, you can follow along with the screenshots below. [Microsoft’s setup instructions](https://support.microsoft.com/en-us/excel/copilot/copilot-in-excel-skills) explain how to add a skill.
+2. Select **Create OneDrive folder** if prompted, then **Open skills folder**. Copy the whole **explain-revenue** folder from the extracted download into that folder. Keep the files inside it together. The workbook stays where you opened it.
+3. Back in **Custom skills**, select **Refresh**. Enable **explain-revenue**. If you tried an older exercise called **check-revenue-note**, turn that one off.
+4. In a new Copilot chat in Excel, type `@` and choose **explain-revenue**. Ask the question below after the skill name. You can also choose **Try it** next to the skill.
 
-In the original category order, change only D9:D11 to 60000, 28000 and 37000. Ask the same question again, then try this follow-up.
+> How did we finish ahead when Delivery fell $8,000 short of budget?
 
-> @explain-revenue How did we finish ahead when Delivery fell $8,000 short of budget?
+<img src="images/copilot-events-answer.png" width="398" alt="The question and the start of Copilot’s answer in Excel">
 
-Events beat plan by $13,000.00. Delivery missed by $8,000.00. The six remaining rows contributed $0.37 combined. The three amounts sum to G11.
+Your wording may vary. In June, events earned $13,000 more than expected. That covered the $8,000 missing from delivery sales. Together, the other six categories brought in $0.37 more than planned. Add those differences and you get the $5,000.37 shown in G11.
 
-![The same total after the mix changes, with C11 and D11 selected](images/excel-events-variance.png)
+![Copilot lists the cell addresses and differences for Events, Delivery and the June total](images/Copilot-June-source-cells.png)
 
-### Request the structured output
+## Where does the $13,000 come from?
+
+[SKILL.md](explain-revenue/SKILL.md) tells Copilot to read the table and the totals, choose which categories explain the result and draft a short answer. [variance.py](explain-revenue/scripts/variance.py) is the Python program. It adds up the rows, compares them with the totals in Excel and supplies the amounts in the draft.
+
+For example, Copilot can write “Events brought in {Events:above} more than expected.” The program checks that sales exceeded the budget for Events. It replaces the braces and their contents with **$13,000.00**. If a draft supplies a dollar figure directly or asks for a shortfall in Events, the program rejects it.
+
+[See what Python calculated for every row of the download](june-calculations.json). This JSON file uses labels to keep each category’s budget, sales, difference and source cells together. You can read the figures in dollars right on GitHub. The script uses whole cents for arithmetic.
+
+For the separate report that includes the written explanation and selected categories, ask this in the same chat.
 
 > Run the explain-revenue Python script for this question and return only its seven-field JSON report. If Python cannot run, say so.
 
-Here are excerpts from the two Excel responses. The wording may vary.
+Here’s the part about Events in the [saved response](events-report.json). This version stores the difference in cents.
 
-<img src="images/copilot-events-answer.png" width="355" alt="Question and opening of the answer in the Copilot pane"> <img src="images/copilot-json-report.png" width="355" alt="Excel chat showing the JSON reply with the source cells">
+```json
+{
+  "category": "Events",
+  "variance_cents": 1300000,
+  "source": "Review!D11 - Review!C11"
+}
+```
 
-The [schema](report.schema.json) specifies seven fields. All money fields use **integer cents**. The prose uses dollars. A driver’s signed variance is Actual minus Budget. The sum of `drivers[].variance_cents` plus `other_cents` must equal `variance_cents`. Source addresses reflect the current worksheet order.
+The program uses whole cents, so 1,300,000 cents means $13,000.00. The source tells you where to check the calculation on the Review sheet. Subtract the budget in C11 from sales in D11.
 
-- [original-report.json](original-report.json) matches the downloaded workbook. [events-report.json](events-report.json) transcribes the JSON shown in the second screenshot, with indentation added. It matches the workbook **after** the three edits.
-- [prompts.txt](prompts.txt) includes a third test. The question assumes two things that the numbers contradict. June actually finishes $2,999.63 below budget, and Delivery beats plan by $4,000.00.
-- The skill asks Copilot to run the bundled Python. A skill badge or valid JSON alone cannot establish that it did. If Python is unavailable, use the worksheet comparison. G9 is budget, G10 is sales and G11 is the difference. Match each claim to columns C and D in the named row.
+[See the original JSON response in the Excel pane](images/copilot-json-report.png). The copy in `events-report.json` adds line breaks for readability. The screenshot shows the earlier Excel run. The downloadable skill now adds the labeled worksheet records and a reader for saved files. It uses the same calculations. The [report format](report.schema.json) describes all seven fields.
 
-## Reproduce the arithmetic locally
+[Copilot’s available tools determine whether it can run Python](https://support.microsoft.com/en-us/excel/copilot/frequently-asked-questions-about-copilot-in-excel). The skill name in the chat alone doesn’t prove the script ran. If Python isn’t available, the skill asks Copilot to say so. Use the worksheet to check the amounts yourself.
 
-With Python 3, run `python try_it.py` from this folder. No extra packages are needed. It uses fixed snapshots and example wording to demonstrate three reports and a deliberate one-cent failure. In Excel, Copilot chooses the words and drivers for each question.
+## Optional Python checks
 
-For an independent comparison with a saved workbook, install openpyxl and run the following commands in this folder. The first check uses the unchanged download.
+If you have Python 3 installed, open a terminal in the extracted folder. Use `python try_it.py` for examples that work without installing any extra packages. The program uses saved rows and draft sentences to show how it fills in the amounts. It doesn’t contact Copilot.
+
+[read_workbook.py](explain-revenue/scripts/read_workbook.py) reads the Excel file directly. It checks the table name, headings and starting cell, then reads each row and the three totals from the saved file. Copilot can pass the rows and totals to the same calculation code through Excel when a file path is unavailable.
+
+The following commands install the Excel file reader, show the calculations for all eight categories and compare the saved response with the workbook, in that order.
 
 ```sh
 python -m pip install openpyxl
-python verify.py revenue-review.xlsx original-report.json
+python explain-revenue/scripts/read_workbook.py revenue-review.xlsx
+python verify.py revenue-review.xlsx events-report.json
 ```
 
-Save a copy in Excel after changing D9:D11 as above. If you named it `changed.xlsx`, run `python verify.py changed.xlsx events-report.json`. To check your own run, save only the JSON object as UTF-8 text in `reply.json` and substitute that file. Remove any Markdown fences. Recalculate and save in Excel before checking. Keep the same sort order.
+The last command should print **MATCH**. To try an error, make a copy of `events-report.json` called `test.json`. In the summary sentence change just **$13,000.00** to **$37,000.00**. Run `python verify.py revenue-review.xlsx test.json`. You should see **REVIEW**.
 
-[verify.py](verify.py) reads the saved rows and cached totals. It checks the seven fields, signed differences, cell addresses and the set of dollar amounts in the summary. It exits with an error on a mismatch. Try changing `other_cents` from 37 to 36. The value still fits the schema, but the workbook comparison fails.
+For your own result, save the JSON from chat as plain text in `reply.json`. Include only the opening brace through the closing brace. Recalculate and save your workbook in Excel, then replace `events-report.json` in the command with `reply.json`.
 
-**Read the sentences too.** The check cannot determine whether a writer swapped two subjects or invented a reason for weak sales. Matching the workbook also cannot establish whether the sales entered in it are correct.
+[verify.py](verify.py) opens the saved file, recalculates the differences and compares the amounts and cell references. It checks which dollar amounts appear in the paragraph. Read the sentence yourself to confirm it gives each amount to the right category and describes the direction correctly.
+
+## Optional practice
+
+[More questions to ask](prompts.txt) include a way to change the sales figures and see how the explanation changes. The [second example](original-report.json) and [worksheet screenshot](images/excel-june-revenue.png) apply only after the optional edits in that file.

@@ -1,17 +1,26 @@
-Use Excel's Copilot pane. Type @ and choose explain-revenue, or select Try it in Custom skills. Add the question after the selected skill. No question goes in the workbook.
+Open revenue-review.xlsx. Ask these questions in the Excel Copilot pane.
+Type @ and choose explain-revenue before the first question.
 
-1. With the original table, ask in chat
+1. Ask about the June figures in the download.
 
-@explain-revenue What drove June’s variance? Write a short update for the owner and show the numbers.
+How did we finish ahead when Delivery fell $8,000 short of budget?
 
-2. In the original row order, change only Actual in D9:D11 to 60000, 28000 and 37000. Repeat the first question. Then ask
-
-@explain-revenue How did we finish ahead when Delivery fell $8,000 short of budget?
-
-3. For a structured response, follow up in the same conversation
+2. Ask for a record you can check.
 
 Run the explain-revenue Python script for this question and return only its seven-field JSON report. If Python cannot run, say so.
 
-4. Test the premise. Starting from step 2, set C9 to 80000 and D10 to 40000. Ask the question in step 2 again. June is now $2,999.63 below budget and Delivery is $4,000.00 above. The answer should correct both assumptions.
+The saved example for this workbook is events-report.json.
 
-To restore the original data, set C9 to 60000 and D9:D11 to 65000, 40000 and 20000.
+3. Optional practice with a copy of the workbook
+
+Leave the categories in their original order. Change the Actual amounts in D9, D10 and D11 to 65000, 40000 and 20000 respectively. Use the skill again and ask this question.
+
+What explains the difference between our June sales and our budget? Write a short update for the owner and show the calculations.
+
+The total is still $5,000.37 above budget. Sales at the front counter are now $5,000 above budget. The extra $4,000 from delivery orders covers the $4,000 shortfall in events. Compare this result with original-report.json.
+
+4. Optional practice with a question that contains a mistake
+
+Start with a fresh copy of the download. Change the budget for Counter in C9 to 80000 and actual sales for Delivery in D10 to 40000. Ask the first question again.
+
+June is now $2,999.63 below budget. Delivery sales are $4,000 above budget. Check whether the answer corrects both assumptions in the question.

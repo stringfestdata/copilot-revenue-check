@@ -37,6 +37,8 @@ def reconcile(rows, totals):
     for i, row in enumerate(rows, start=9):
         if not isinstance(row, (list, tuple)) or len(row) != 3:
             raise ValueError(f"Expected Category, Budget, Actual in B{i}:D{i}.")
+        # A row arrives in the order B, C, D. For example, the Excel row
+        # ["Events", 24000, 37000] gives each value a specific job below.
         name, budget, actual = row
         if (not isinstance(name, str) or not name.strip() or name != name.strip()
                 or name.casefold() in seen or re.search(r"[{}:]", name)):
@@ -45,8 +47,12 @@ def reconcile(rows, totals):
         b, a = cents(budget), cents(actual)
         if min(b, a) < 0:
             raise ValueError(f"Check negative sales or budget in row {i}.")
+        # Add each column separately, just like Excel's two SUM formulas.
+        # Only after we have read every category will we compare the totals.
         plan += b
         sales += a
+        # Keep the sign. Sales minus budget is positive when sales beat
+        # the plan. Save the cell addresses too, so a reader can check it.
         by_name[name] = {"category": name, "variance_cents": a - b,
                          "source": f"Review!D{i} - Review!C{i}"}
 
@@ -59,9 +65,41 @@ def reconcile(rows, totals):
     return plan, sales, by_name
 
 
+def worksheet_facts(rows, totals):
+    """Give Copilot or a reader a labeled record for every category."""
+    # Get the same checked values we will later use to supply the figures
+    # in the paragraph. A mismatch stops us before we return any records.
+    plan, sales, data = reconcile(rows, totals)
+
+    def signed(n):
+        # money() displays the size of the difference. Add the sign back
+        # here so a reader can tell a shortfall from extra sales at a glance.
+        sign = "+" if n > 0 else "-" if n < 0 else ""
+        return sign + money(n)
+
+    # This is a readable view of our results. In calculations we keep using
+    # integer cents, never the formatted dollar strings below.
+    records = []
+    for name, budget, actual in rows:
+        entry = data[name]
+        records.append({
+            "category": name,
+            "budget": money(cents(budget)),
+            "actual": money(cents(actual)),
+            "variance": signed(entry["variance_cents"]),
+            "source": entry["source"],
+        })
+    return {
+        "categories": records,
+        "totals": {"budget": money(plan), "actual": money(sales),
+                   "variance": signed(sales - plan)},
+    }
+
+
 def report(rows, totals, draft):
-    # Copilot chooses the drivers and writes the text. Python owns all
-    # amounts, the direction and the source addresses in the final JSON.
+    # Copilot chooses which categories matter and how to explain them.
+    # We look up the amounts again from the data. Our code checks the
+    # requested direction, but a person must still review the actual prose.
     plan, sales, data = reconcile(rows, totals)
     net = sales - plan
     if isinstance(draft, str):

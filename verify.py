@@ -10,29 +10,10 @@ import json
 import re
 import sys
 
-from openpyxl import load_workbook
-
+# Read the workbook independently of the response that Copilot gave us.
 sys.path.insert(0, str(Path(__file__).parent / "explain-revenue" / "scripts"))
+from read_workbook import workbook_inputs
 from variance import money, reconcile
-
-
-def workbook_inputs(filename):
-    # data_only reads the results Excel saved for the three formulas.
-    # If they are missing, recalculate and save in Excel before comparing.
-    book = load_workbook(filename, data_only=True)
-    try:
-        sheet = book["Review"]
-        table = sheet.tables["tblRevenue"]
-        values = [[c.value for c in row] for row in sheet[table.ref]]
-        if (not table.ref.startswith("B8:D") or table.totalsRowCount
-                or values[0] != ["Category", "Budget", "Actual"]):
-            raise ValueError("Expected Category, Budget and Actual starting at B8.")
-        totals = [sheet[f"G{i}"].value for i in (9, 10, 11)]
-        if None in totals:
-            raise ValueError("Recalculate and save the workbook in Excel.")
-        return values[1:], totals
-    finally:
-        book.close()
 
 
 def verify(rows, totals, reply):

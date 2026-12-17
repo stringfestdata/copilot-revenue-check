@@ -1,0 +1,65 @@
+{
+  "categories": [
+    {
+      "category": "Counter",
+      "budget": "$60,000.00",
+      "actual": "$60,000.00",
+      "variance": "$0.00",
+      "source": "Review!D9 - Review!C9"
+    },
+    {
+      "category": "Delivery",
+      "budget": "$36,000.00",
+      "actual": "$28,000.00",
+      "variance": "-$8,000.00",
+      "source": "Review!D10 - Review!C10"
+    },
+    {
+      "category": "Events",
+      "budget": "$24,000.00",
+      "actual": "$37,000.00",
+      "variance": "+$13,000.00",
+      "source": "Review!D11 - Review!C11"
+    },
+    {
+      "category": "Catering",
+      "budget": "$28,000.00",
+      "actual": "$28,782.65",
+      "variance": "+$782.65",
+      "source": "Review!D12 - Review!C12"
+    },
+    {
+      "category": "Bar",
+      "budget": "$18,000.00",
+      "actual": "$17,517.70",
+      "variance": "-$482.30",
+      "source": "Review!D13 - Review!C13"
+    },
+    {
+      "category": "Online pickup",
+      "budget": "$17,000.00",
+      "actual": "$16,185.44",
+      "variance": "-$814.56",
+      "source": "Review!D14 - Review!C14"
+    },
+    {
+      "category": "Food truck",
+      "budget": "$12,000.00",
+      "actual": "$12,547.18",
+      "variance": "+$547.18",
+      "source": "Review!D15 - Review!C15"
+    },
+    {
+      "category": "Retail",
+      "budget": "$5,000.00",
+      "actual": "$4,967.40",
+      "variance": "-$32.60",
+      "source": "Review!D16 - Review!C16"
+    }
+  ],
+  "totals": {
+    "budget": "$200,000.00",
+    "actual": "$205,000.37",
+    "variance": "+$5,000.37"
+  }
+}
